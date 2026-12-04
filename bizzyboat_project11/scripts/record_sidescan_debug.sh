@@ -32,12 +32,13 @@ OUT_DIR="${HOME}/data/logs/bizzy_sidescan/bag_$(date +%Y-%m-%dT%H.%M.%S)_sidesca
 
 # Every topic published or subscribed under the driver node, plus the
 # global aggregated /diagnostics (the driver contributes its own
-# DiagnosticArray there). change_state is the driver's command input —
-# recorded so a capture shows both the commands issued and the device's
-# response.
+# DiagnosticArray there). control/change is the driver's command input
+# (marine_control) — recorded with control/state so a capture shows both
+# the commands issued and the device's response.
 TOPICS=(
     /diagnostics
-    "${NODE}/change_state"
+    "${NODE}/control/change"
+    "${NODE}/control/state"
     "${NODE}/debug/raw"
     "${NODE}/debug/raw_config"
     "${NODE}/debug/raw_status"
@@ -46,7 +47,6 @@ TOPICS=(
     "${NODE}/sonar_image_starboard"
     "${NODE}/nadir_depth"
     "${NODE}/water_temperature"
-    "${NODE}/state"
     "${NODE}/status"
     "${NODE}/transmitting"
 )
