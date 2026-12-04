@@ -34,7 +34,9 @@ OUT_DIR="${HOME}/data/logs/bizzy_sidescan/bag_$(date +%Y-%m-%dT%H.%M.%S)_sidesca
 # global aggregated /diagnostics (the driver contributes its own
 # DiagnosticArray there). control/change is the driver's command input
 # (marine_control) — recorded with control/state so a capture shows both
-# the commands issued and the device's response.
+# the commands issued and the values the driver then holds. control/state
+# echoes the driver's own parameter values; it does not confirm that the
+# sonar applied them.
 #
 # Replay warning: the driver applies every control/change message, so
 # playing this capture on a graph where the driver is running re-sends the

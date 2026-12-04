@@ -148,7 +148,7 @@ Checked: topic names against marine_tools origin/jazzy garmin_sidescan (`Control
 ### Findings
 - [ ] (suggestion) rosbag2 jazzy skips a listed topic while it has no publisher, so the first command from a short-lived publisher (e.g. `ros2 topic pub --once`) on `control/change` can be lost before the recorder subscribes; same as before for `change_state` in the debug script. Owner's call whether to set `include_unpublished_topics` / `--include-unpublished-topics`; `control/state` still records the result (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`, `bizzyboat_project11/scripts/record_sidescan_debug.sh:86`
 - [x] (suggestion) Replaying a bag that contains `control/change` on a live graph re-issues range and transmit commands to the sonar; worth a word in the comment or excluding the topic on playback (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`
-- [ ] (suggestion) The script comment calls `control/state` "the device's response"; it echoes the driver's bound parameters, which is not hardware confirmation (codex, gemini) — `bizzyboat_project11/scripts/record_sidescan_debug.sh:35-37`
+- [x] (suggestion) The script comment calls `control/state` "the device's response"; it echoes the driver's bound parameters, which is not hardware confirmation (codex, gemini) — `bizzyboat_project11/scripts/record_sidescan_debug.sh:35-37`
 
 ## Checkpoint
 **Status**: complete
