@@ -208,3 +208,19 @@ Checked: the new comments against marine_control_py ControlServer (core marine_c
 **Decision**: publish
 
 Project pass: no host full pre-commit pass (every hook ran on each commit). S1 (first command on control/change can be missed before the recorder subscribes) stays deferred.
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 09:40 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Reviews-read**: none
+
+**PR**: #497 at `ac4ef58`
+**Sources**: 2 (Local Review (Pre-Push) @ `18051e2` (recorded in 5bdfc8d; covers ac4ef58 via bookkeeping), CI rollup)
+**Cross-source confirmations**: 0
+**CI**: pending
+
+### Findings
+No open findings. The round-2 pre-push review approved with no findings. Round 1's S1 (the recorder can miss the first command on a topic with no publisher yet) stays deferred as recorded in the Implementation entry (7733465): it predates this change and its fix is a design question. No PR reviews or conversation comments; no Copilot review was requested. CI build-and-test was still running at triage.
+
+### False positives
