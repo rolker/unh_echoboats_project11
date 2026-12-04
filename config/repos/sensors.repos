@@ -23,6 +23,10 @@ repositories:
     type: git
     url: git@gitcloud:field/marine_tools.git
     version: jazzy
+  garmin_sidescan:
+    type: git
+    url: git@gitcloud:field/garmin_sidescan.git
+    version: jazzy
   unh_marine_radar:
     type: git
     url: git@gitcloud:field/unh_marine_radar.git
