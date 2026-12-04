@@ -42,3 +42,17 @@ Well-scoped; no scope change. Two small additions are optional and do not widen 
 - [ ] Replace `.../garmin_sidescan/state` with `.../garmin_sidescan/control/state` in `bizzyboat.yaml` and fix the stale comment.
 - [ ] Update `record_sidescan_debug.sh`: `change_state` becomes `control/change`, `state` becomes `control/state`, and the comment follows.
 - [ ] Consider also recording `.../control/change` in the bag, since the operator's commands are part of the issue's goal. The issue lists only `control/state` for the yaml, so confirm the intent in plan-task.
+
+## Plan Authored
+**Status**: complete
+**When**: 2026-12-04 09:40 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+
+**Plan**: `.agent/work-plans/issue-496/plan.md`
+**Branch**: feature/issue-496
+**Phases**: single
+
+Resolves the Issue Review's open point per host direction: `control/change` is also recorded in bizzyboat.yaml next to `control/state` (owner may veto).
+
+### Open questions
+- [ ] No open questions — plan is review-plan-ready. Owner may veto recording `control/change` in the bag.
