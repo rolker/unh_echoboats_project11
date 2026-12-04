@@ -56,3 +56,48 @@ Resolves the Issue Review's open point per host direction: `control/change` is a
 
 ### Open questions
 - [ ] No open questions — plan is review-plan-ready. Owner may veto recording `control/change` in the bag.
+
+## Plan Review
+**Status**: complete
+**When**: 2026-12-04 09:29 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: ready
+
+**Issue**: #496 — bizzyboat: record the sidescan's marine_control topics (control/state, control/change) after garmin_sidescan dropped state/change_state
+**Plan**: `.agent/work-plans/issue-496/plan.md` at `8c8c2e4`
+**Branch**: `feature/issue-496`
+**Repository**: rolker/unh_echoboats_project11
+
+### Evaluation
+
+| Dimension | Verdict | Notes |
+|---|---|---|
+| Scope | Good | Two files, config and script only. A fresh sweep (yaml, py, sh, md outside `docs/logs`) finds no other live reference to `garmin_sidescan/state` or `change_state`. |
+| Issue alignment | Good | Covers both files, both topic renames, and both stale comments. Closes the Issue Review's open point by recording `control/change` in the sonar bag, per the host's direction (owner may veto). |
+| File targeting | Good | `bizzyboat.yaml` (sonar_logger list, L952; comment L936-937) and `record_sidescan_debug.sh` (L35-37, L40, L49). The udp_bridge sender (L256-260, L344-352) carries no control topics, and the plan leaves it out of scope as the issue does. |
+| Consequences | Good (implicit) | The only consequences are the two comments, and the plan includes both. The plan has no Consequences, Files to Change or Prior Art section (see finding 1). |
+| Principle alignment | Needs work (minor) | The plan has no `## Serves` line and no design-picture statement. Test what breaks: the change is config only and no test pins topic names; the plan should say so (finding 2). |
+| ADR compliance | Good | No ADR is triggered by a recorder topic-list edit. |
+| ROS conventions | Good | Topic names checked against source. marine_tools origin/jazzy f55df61 `garmin_sidescan/node.py` L491 calls `ControlServer(self)` with default options. marine_control_py (jazzy 9e40585) `control_server.py` L70-71 defaults to `~/control/state` and `~/control/change`; state is RELIABLE+VOLATILE with a 1.0 s heartbeat (L74, L113-117). Under node `/bizzy/sensors/sidescan/garmin_sidescan` this gives `.../garmin_sidescan/control/state` and `.../control/change`, which match the plan. `~/status` and `~/transmitting` are still latched and still published (L481-482). |
+
+### Findings
+
+1. **[Principle alignment / Serves]** The plan has no `## Serves` line. The project is not registered in `projects.local`, so no goals or design document can be looked up and "none" is acceptable. The plan also omits the template's Design Picture, Prior Art and Consequences sections. Suggested resolution: add one line each, e.g. Serves: BizzyBoat bags keep the sidescan's commanded state and commands for post-processing; design: none; prior art: marine_tools#105 and the `verify_range_scale.py` consumer; consequences: the two comments.
+2. **[Verification]** `test_logging_launch.py` checks only that each recorder loads `config/bizzyboat.yaml` (L252-255); it never reads topic names. It is a regression run, not a check of this change. The plan should say so and give concrete commands:
+   - `python3 -m pytest bizzyboat_project11/test/test_logging_launch.py` (or `colcon test --packages-select bizzyboat_project11 --parallel-workers 4`)
+   - `grep -nE 'garmin_sidescan/state|\$\{NODE\}/state|change_state' bizzyboat_project11/config/bizzyboat.yaml bizzyboat_project11/scripts/record_sidescan_debug.sh` must print nothing.
+   - `pre-commit run --files <the two files>`, which runs yamllint and check-yaml.
+
+   The evidence that the names are correct is the source check against f55df61 recorded above, and the plan could cite it. A live `ros2 topic list` needs the driver running and is optional.
+3. **[Comment accuracy]** (minor) `control/state` is VOLATILE with a 1 Hz heartbeat, not latched. The new yaml comment should say that it is republished at 1 Hz and so lands in every 300 s split, as the `sonar_info` comment above it does. It should keep "latched" for `status` only.
+4. **[Note, no action]** Boat-side `control/change` will see only commands issued on the boat while topside commands are not bridged (the out-of-scope udp_bridge gap). Recording it costs nothing and keeps command history once the bridge exists, so the host's direction is sound.
+
+### Summary
+
+The topic names are correct against marine_tools jazzy f55df61 and marine_control_py ControlServer, and the scope matches the issue. The plan is ready for implementation. The fixes are small: add the missing Serves/design/consequences lines, state plainly that the logging test does not cover topic names and give the exact grep and pytest commands, and avoid calling `control/state` latched in the new comment.
+
+### Recommended Actions
+
+- [ ] Add `## Serves` (goals/design: none, project not registered) plus one-line Design Picture, Prior Art and Consequences to the plan, or put them in the implementation commit body.
+- [ ] Make the verification concrete: the exact grep that must print nothing, the pytest/colcon command (with an explicit worker count), and pre-commit on the two files. Note that the logging test does not check topic names.
+- [ ] The yaml comment describes `control/state` as a 1 Hz heartbeat topic, not latched.
