@@ -149,3 +149,13 @@ Checked: topic names against marine_tools origin/jazzy garmin_sidescan (`Control
 - [ ] (suggestion) rosbag2 jazzy skips a listed topic while it has no publisher, so the first command from a short-lived publisher (e.g. `ros2 topic pub --once`) on `control/change` can be lost before the recorder subscribes; same as before for `change_state` in the debug script. Owner's call whether to set `include_unpublished_topics` / `--include-unpublished-topics`; `control/state` still records the result (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`, `bizzyboat_project11/scripts/record_sidescan_debug.sh:86`
 - [ ] (suggestion) Replaying a bag that contains `control/change` on a live graph re-issues range and transmit commands to the sonar; worth a word in the comment or excluding the topic on playback (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`
 - [ ] (suggestion) The script comment calls `control/state` "the device's response"; it echoes the driver's bound parameters, which is not hardware confirmation (codex, gemini) — `bizzyboat_project11/scripts/record_sidescan_debug.sh:35-37`
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:33 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (approved review, but S2 shows the host's own earlier decision added a replay hazard; reversing it and fixing S3 is cheap, so address before publish)
+**After**: publish
+**Decision**: address
+
+The host reverses its decision (plan checkpoint at 80e6893, listed for the owner's veto) to record `control/change` in the main sonar bag: S2 shows that replaying such a bag on a live graph re-sends the recorded range/transmit commands to the sonar, and `control/state` already records every result. Fix pass: remove `.../garmin_sidescan/control/change` from bizzyboat.yaml (keep `control/state`) and fix its comment; in record_sidescan_debug.sh keep `control/change` (debug captures want the command history, as change_state was before) and add a comment that replaying the capture on a live graph re-commands the sonar, so play it without the driver running or with that topic excluded (`--topics`/`--exclude`); S3: the script comment says control/state echoes the driver's own parameter values, not a confirmation that the device applied them. S1 (a recorder can miss the first command on a topic with no publisher yet) predates this change and is deferred: rosbag2 cannot subscribe to an unpublished topic without its type, so the fix is a design question.
