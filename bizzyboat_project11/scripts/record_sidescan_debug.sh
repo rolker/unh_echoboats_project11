@@ -35,6 +35,13 @@ OUT_DIR="${HOME}/data/logs/bizzy_sidescan/bag_$(date +%Y-%m-%dT%H.%M.%S)_sidesca
 # DiagnosticArray there). control/change is the driver's command input
 # (marine_control) — recorded with control/state so a capture shows both
 # the commands issued and the device's response.
+#
+# Replay warning: the driver applies every control/change message, so
+# playing this capture on a graph where the driver is running re-sends the
+# recorded range/transmit commands to the sonar. Play it with the driver
+# stopped, or leave the topic out, e.g.
+#   ros2 bag play <bag> --exclude-topics \
+#       /bizzy/sensors/sidescan/garmin_sidescan/control/change
 TOPICS=(
     /diagnostics
     "${NODE}/control/change"

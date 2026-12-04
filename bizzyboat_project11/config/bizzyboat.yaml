@@ -934,10 +934,12 @@
       - /bizzy/sensors/m3/sonar_info
       # Garmin GCV-20 sidescan (on by default; absent if core_launch sidescan:=false).
       # Decoded per-channel imagery, the latched status, and the marine_control
-      # topics (marine_tools#105): control/state carries the commanded range
-      # and transmit (not latched: RELIABLE/VOLATILE, republished on change and
-      # at 1 Hz, so every 300 s split has one) and control/change the
-      # operator's commands. debug/raw_status
+      # control/state (marine_tools#105): the driver's range and transmit
+      # settings (not latched: RELIABLE/VOLATILE, republished on change and at
+      # 1 Hz, so every 300 s split has one). control/change, the command input,
+      # is left out on purpose: the driver applies every message on it, so
+      # replaying this bag on a live graph would re-command the sonar;
+      # control/state already records each result. debug/raw_status
       # carries the GCV :50050 status stream (incl. the unverified depth field)
       # and debug/raw_config the chartplotter :51000 CDP config (the active range
       # under auto-range); both are only published when the driver runs with
@@ -954,7 +956,6 @@
       - /bizzy/sensors/sidescan/garmin_sidescan/nadir_depth
       - /bizzy/sensors/sidescan/garmin_sidescan/water_temperature
       - /bizzy/sensors/sidescan/garmin_sidescan/control/state
-      - /bizzy/sensors/sidescan/garmin_sidescan/control/change
       - /bizzy/sensors/sidescan/garmin_sidescan/status
       - /bizzy/sensors/sidescan/garmin_sidescan/debug/raw_status
       - /bizzy/sensors/sidescan/garmin_sidescan/debug/raw_config
