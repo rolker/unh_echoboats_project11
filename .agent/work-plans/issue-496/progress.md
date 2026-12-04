@@ -111,3 +111,22 @@ The topic names are correct against marine_tools jazzy f55df61 and marine_contro
 **Decision**: proceed
 
 Directions for implement from the Plan Review at 2d113da: verify with exact commands — `grep -nE 'garmin_sidescan/state|\$\{NODE\}/state|change_state' bizzyboat_project11/config/bizzyboat.yaml bizzyboat_project11/scripts/record_sidescan_debug.sh` prints nothing; `bash -n` on the script; the yaml parses; `python3 -m pytest bizzyboat_project11/test/test_logging_launch.py` (a regression run only: it does not read topic names); `pre-commit run --files` both files. The new yaml comment does not call control/state latched (RELIABLE/VOLATILE, republished at 1 Hz, so in every 300 s split); "latched" stays for status. The commit body carries one line each for Serves, Design picture and Consequences (none / no change / new bags carry control state and commands; the udp_bridge gap is unchanged).
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 09:30 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Branch**: feature/issue-496 at `f5a6958`
+
+Configuration only, commit f5a6958.
+
+- `bizzyboat_project11/config/bizzyboat.yaml` (sonar_logger list): `.../garmin_sidescan/state` replaced by `.../garmin_sidescan/control/state`, and `.../garmin_sidescan/control/change` added after it. The comment now names the latched `status` and the marine_control topics (marine_tools#105); it describes control/state as RELIABLE/VOLATILE, republished on change and at 1 Hz (in every 300 s split), not latched.
+- `bizzyboat_project11/scripts/record_sidescan_debug.sh`: `${NODE}/change_state` and `${NODE}/state` replaced by `${NODE}/control/change` and `${NODE}/control/state`; the comment names control/change as the command input.
+- Commit body carries one line each for Serves, Design picture and Consequences, per the checkpoint.
+
+### Verification
+- grep `'garmin_sidescan/state|\$\{NODE\}/state|change_state'` on both files: no output (rc=1).
+- `bash -n bizzyboat_project11/scripts/record_sidescan_debug.sh`: rc=0.
+- yaml.safe_load of bizzyboat.yaml: rc=0.
+- `python3 -m pytest -q bizzyboat_project11/test/test_logging_launch.py` (with /opt/ros/jazzy sourced; regression run only, it does not read topic names): 27 passed in 0.47s.
+- `pre-commit run --files` both files (agent_workspace venv pre-commit; not on PATH): all hooks Passed (check yaml, yamllint, whitespace, EOF, shebangs), xml and cmake-lint skipped (no files).
