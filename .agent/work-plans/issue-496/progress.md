@@ -224,3 +224,13 @@ Project pass: no host full pre-commit pass (every hook ran on each commit). S1 (
 No open findings. The round-2 pre-push review approved with no findings. Round 1's S1 (the recorder can miss the first command on a topic with no publisher yet) stays deferred as recorded in the Implementation entry (7733465): it predates this change and its fix is a design question. No PR reviews or conversation comments; no Copilot review was requested. CI build-and-test was still running at triage.
 
 ### False positives
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:48 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner
+**After**: merge
+**Decision**: merge
+
+Owner's answer: "1 but not squash" — merge commit (merge_pr.sh's --merge strategy). CI build-and-test passed; head e7848ea plus this entry.
