@@ -130,3 +130,22 @@ Configuration only, commit f5a6958.
 - yaml.safe_load of bizzyboat.yaml: rc=0.
 - `python3 -m pytest -q bizzyboat_project11/test/test_logging_launch.py` (with /opt/ros/jazzy sourced; regression run only, it does not read topic names): 27 passed in 0.47s.
 - `pre-commit run --files` both files (agent_workspace venv pre-commit; not on PATH): all hooks Passed (check yaml, yamllint, whitespace, EOF, shebangs), xml and cmake-lint skipped (no files).
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 09:33 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: approved
+
+**Branch**: feature/issue-496 at `578f4f3`
+**Base**: origin/jazzy
+**Depth**: Standard (reason: whole-branch diff is 4 files, +188/-7 incl. plan and progress; the change itself is config only, 2 files, ~17 lines)
+**Must-fix**: 0 | **Suggestions**: 3
+**Round**: 1 | **Ship**: recommended — no must-fix findings; remaining suggestions can be applied or tracked
+
+Checked: topic names against marine_tools origin/jazzy garmin_sidescan (`ControlServer(self)`, defaults `~/control/state` and `~/control/change`) and marine_control_py QoS (RELIABLE/VOLATILE, 1 s heartbeat); no other live reference to the retired topics in the repo; yamllint and shellcheck clean on the changed lines; `bash -n` passes; implementation matches the plan. Cross-model: gemini completed (3 suggestions, 2 of them "verify outside the diff" items already verified, dropped), codex completed (1 must-fix downgraded to suggestion, 2 suggestions). Claude adversarial: no findings.
+
+### Findings
+- [ ] (suggestion) rosbag2 jazzy skips a listed topic while it has no publisher, so the first command from a short-lived publisher (e.g. `ros2 topic pub --once`) on `control/change` can be lost before the recorder subscribes; same as before for `change_state` in the debug script. Owner's call whether to set `include_unpublished_topics` / `--include-unpublished-topics`; `control/state` still records the result (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`, `bizzyboat_project11/scripts/record_sidescan_debug.sh:86`
+- [ ] (suggestion) Replaying a bag that contains `control/change` on a live graph re-issues range and transmit commands to the sonar; worth a word in the comment or excluding the topic on playback (codex) — `bizzyboat_project11/config/bizzyboat.yaml:957`
+- [ ] (suggestion) The script comment calls `control/state` "the device's response"; it echoes the driver's bound parameters, which is not hardware confirmation (codex, gemini) — `bizzyboat_project11/scripts/record_sidescan_debug.sh:35-37`
