@@ -181,3 +181,20 @@ Configuration and comments only. Verified first that a replayed control/change r
 - `bash -n bizzyboat_project11/scripts/record_sidescan_debug.sh`: rc=0.
 - `python3 -m pytest -q bizzyboat_project11/test/test_logging_launch.py` (/opt/ros/jazzy sourced): 27 passed in 0.40s.
 - `pre-commit run --files` both files (agent_workspace venv): all hooks Passed; xml and cmake-lint skipped (no files).
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 09:38 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: approved
+
+**Branch**: feature/issue-496 at `18051e2`
+**Base**: origin/jazzy
+**Depth**: Standard (reason: whole-branch tier unchanged from round 1; round 2 is a narrow check of the fix commits 6f1162a, 0b8a37f, 7733465 per handoff, no cross-model reviewers since Gemini and Codex read the whole change in round 1)
+**Must-fix**: 0 | **Suggestions**: 0
+**Round**: 2 | **Ship**: recommended — no must-fix findings
+
+Checked: the new comments against marine_control_py ControlServer (core marine_control jazzy 9e40585: `_on_change` calls `set_parameters` on the bound parameter, then `publish_state`; state is RELIABLE/VOLATILE depth 1 with a 1 s heartbeat) and garmin_sidescan (marine_tools jazzy f55df61: `range_m` and `transmit` bound; `_on_param_set` sends the range/transmit command to the GCV, so a replayed control/change does re-command the sonar; `transmit` mirrors the driver's tracked `_transmitting`, not the device status flag, so "does not confirm that the sonar applied them" is accurate). `ros2 bag play --exclude-topics` exists in jazzy ros2bag (verb/play.py:80, nargs='+', bag path before it as written). control/change removed from the main bag list only; still in the debug script. S1 deferral recorded with its reason. `bash -n` passes; yamllint clean on the changed lines; shellcheck not installed here (round 1 ran it on the same script).
+
+### Findings
+- [ ] No issues found. LGTM.
