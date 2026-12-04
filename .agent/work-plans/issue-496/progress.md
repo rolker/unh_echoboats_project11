@@ -159,3 +159,25 @@ Checked: topic names against marine_tools origin/jazzy garmin_sidescan (`Control
 **Decision**: address
 
 The host reverses its decision (plan checkpoint at 80e6893, listed for the owner's veto) to record `control/change` in the main sonar bag: S2 shows that replaying such a bag on a live graph re-sends the recorded range/transmit commands to the sonar, and `control/state` already records every result. Fix pass: remove `.../garmin_sidescan/control/change` from bizzyboat.yaml (keep `control/state`) and fix its comment; in record_sidescan_debug.sh keep `control/change` (debug captures want the command history, as change_state was before) and add a comment that replaying the capture on a live graph re-commands the sonar, so play it without the driver running or with that topic excluded (`--topics`/`--exclude`); S3: the script comment says control/state echoes the driver's own parameter values, not a confirmation that the device applied them. S1 (a recorder can miss the first command on a topic with no publisher yet) predates this change and is deferred: rosbag2 cannot subscribe to an unpublished topic without its type, so the fix is a design question.
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 09:35 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+
+**Branch**: feature/issue-496 at `7733465`
+**Addressed**: Local Review (Pre-Push) at `578f4f3` (2026-12-04 09:33 -05:00)
+**Commits**: 6f1162a, 0b8a37f, 7733465
+
+Configuration and comments only. Verified first that a replayed control/change reaches the driver: marine_control_py ControlServer subscribes `~/control/change` (RELIABLE/VOLATILE) and applies each message via `set_parameters`; garmin_sidescan binds `transmit` and `range_m` through it (node.py:491-493). Jazzy's play flag is `--exclude-topics` (checked with `ros2 bag play -h`).
+
+### Actions
+- [x] S2 replay hazard: `control/change` removed from the sonar bag list (control/state kept), comment says why; the debug script keeps `control/change` and gains a replay warning with the `ros2 bag play --exclude-topics` form — `bizzyboat_project11/config/bizzyboat.yaml:935-957`, `bizzyboat_project11/scripts/record_sidescan_debug.sh:38-44` (6f1162a)
+- [x] S3 wording: control/state echoes the driver's own parameter values, not a confirmation that the sonar applied them — `bizzyboat_project11/scripts/record_sidescan_debug.sh:35-39` (0b8a37f)
+- [x] S1 recorder can miss the first command on a topic with no publisher yet — `bizzyboat_project11/scripts/record_sidescan_debug.sh` (deferred: predates this change; rosbag2 cannot subscribe to an unpublished topic without its type, so the fix is a design question) (7733465)
+
+### Verification
+- yaml.safe_load of bizzyboat.yaml: rc=0; no list entry for control/change remains (comment only).
+- `bash -n bizzyboat_project11/scripts/record_sidescan_debug.sh`: rc=0.
+- `python3 -m pytest -q bizzyboat_project11/test/test_logging_launch.py` (/opt/ros/jazzy sourced): 27 passed in 0.40s.
+- `pre-commit run --files` both files (agent_workspace venv): all hooks Passed; xml and cmake-lint skipped (no files).
