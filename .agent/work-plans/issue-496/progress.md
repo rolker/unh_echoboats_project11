@@ -198,3 +198,13 @@ Checked: the new comments against marine_control_py ControlServer (core marine_c
 
 ### Findings
 - [ ] No issues found. LGTM.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:38 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (round 2 approved, no findings; branch up to date with origin/jazzy)
+**After**: publish
+**Decision**: publish
+
+Project pass: no host full pre-commit pass (every hook ran on each commit). S1 (first command on control/change can be missed before the recorder subscribes) stays deferred.
