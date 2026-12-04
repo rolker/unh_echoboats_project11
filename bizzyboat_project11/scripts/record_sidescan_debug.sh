@@ -32,12 +32,22 @@ OUT_DIR="${HOME}/data/logs/bizzy_sidescan/bag_$(date +%Y-%m-%dT%H.%M.%S)_sidesca
 
 # Every topic published or subscribed under the driver node, plus the
 # global aggregated /diagnostics (the driver contributes its own
-# DiagnosticArray there). change_state is the driver's command input —
-# recorded so a capture shows both the commands issued and the device's
-# response.
+# DiagnosticArray there). control/change is the driver's command input
+# (marine_control) — recorded with control/state so a capture shows both
+# the commands issued and the values the driver then holds. control/state
+# echoes the driver's own parameter values; it does not confirm that the
+# sonar applied them.
+#
+# Replay warning: the driver applies every control/change message, so
+# playing this capture on a graph where the driver is running re-sends the
+# recorded range/transmit commands to the sonar. Play it with the driver
+# stopped, or leave the topic out, e.g.
+#   ros2 bag play <bag> --exclude-topics \
+#       /bizzy/sensors/sidescan/garmin_sidescan/control/change
 TOPICS=(
     /diagnostics
-    "${NODE}/change_state"
+    "${NODE}/control/change"
+    "${NODE}/control/state"
     "${NODE}/debug/raw"
     "${NODE}/debug/raw_config"
     "${NODE}/debug/raw_status"
@@ -46,7 +56,6 @@ TOPICS=(
     "${NODE}/sonar_image_starboard"
     "${NODE}/nadir_depth"
     "${NODE}/water_temperature"
-    "${NODE}/state"
     "${NODE}/status"
     "${NODE}/transmitting"
 )
