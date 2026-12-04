@@ -101,3 +101,13 @@ The topic names are correct against marine_tools jazzy f55df61 and marine_contro
 - [ ] Add `## Serves` (goals/design: none, project not registered) plus one-line Design Picture, Prior Art and Consequences to the plan, or put them in the implementation commit body.
 - [ ] Make the verification concrete: the exact grep that must print nothing, the pytest/colcon command (with an explicit worker count), and pre-commit on the two files. Note that the logging test does not check topic names.
 - [ ] The yaml comment describes `control/state` as a 1 Hz heartbeat topic, not latched.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:29 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (plan review ready, no must-fix; its small fixes go to the implement handoff)
+**After**: plan
+**Decision**: proceed
+
+Directions for implement from the Plan Review at 2d113da: verify with exact commands — `grep -nE 'garmin_sidescan/state|\$\{NODE\}/state|change_state' bizzyboat_project11/config/bizzyboat.yaml bizzyboat_project11/scripts/record_sidescan_debug.sh` prints nothing; `bash -n` on the script; the yaml parses; `python3 -m pytest bizzyboat_project11/test/test_logging_launch.py` (a regression run only: it does not read topic names); `pre-commit run --files` both files. The new yaml comment does not call control/state latched (RELIABLE/VOLATILE, republished at 1 Hz, so in every 300 s split); "latched" stays for status. The commit body carries one line each for Serves, Design picture and Consequences (none / no change / new bags carry control state and commands; the udp_bridge gap is unchanged).
